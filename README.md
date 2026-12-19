@@ -27,10 +27,10 @@ so a report is never lost. **About and status → Test AI connection** shows whi
 
 ```
 streamlit_app.py          # entry point and navigation
-pages/report.py           # F1–F4
-pages/track.py            # F5
-pages/dashboard.py        # F6
-pages/about.py
+app_pages/report.py           # F1–F4
+app_pages/track.py            # F5
+app_pages/dashboard.py        # F6
+app_pages/about.py
 core/agents.py            # Gemini Classifier + Matcher, retries, fallbacks
 core/schemas.py           # Pydantic schemas for AI output
 core/db.py                # all database queries

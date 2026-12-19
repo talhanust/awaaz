@@ -26,7 +26,11 @@ h2, h3 { font-weight: 700 !important; }
 .awz-lead { font-size: 1.12rem; opacity: 0.8; max-width: 760px; margin: -0.4rem 0 1.2rem; line-height: 1.6; }
 
 /* sidebar */
-section[data-testid="stSidebar"] { min-width: 300px; }
+section[data-testid="stSidebar"] { min-width: 300px; background-color: #0b4a1c !important; }
+section[data-testid="stSidebar"] > div { background-color: #0b4a1c !important; }
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] svg,
+section[data-testid="stSidebar"] [data-testid="stIconMaterial"] { color: #ffffff !important; }
+section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] span { color: #ffffff !important; }
 section[data-testid="stSidebar"] .awz-tag { color: #e8f3ea; font-size: 1.02rem; line-height: 1.5; margin: 2px 0 18px; }
 section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] { padding: 6px 10px; border-radius: 8px; }
 section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] p { color: #ffffff !important; font-size: 1.02rem; }
@@ -36,6 +40,9 @@ section[data-testid="stSidebar"] .awz-foot { color: #b9d8bf; font-size: 0.82rem;
 /* buttons */
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button, .stLinkButton > a {
   min-height: 46px; font-weight: 600; border-radius: 8px; }
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primaryFormSubmit"] {
+  background-color: #0d6b38 !important; border-color: #0d6b38 !important; color: #ffffff !important; }
+.stApp { background-color: #f5f7f4; }
 
 /* cards, badges, banners */
 .awz-badge { display:inline-block; padding:3px 11px; border-radius:999px; color:#fff; font-size:0.85rem; font-weight:600; }
@@ -82,10 +89,10 @@ def sidebar() -> None:
         st.markdown(f'<img src="{_logo_data_uri()}" alt="Awaaz" style="width:240px;margin:6px 0 4px -4px">',
                     unsafe_allow_html=True)
         st.markdown('<div class="awz-tag">Report it once. Follow it until it\'s fixed.</div>', unsafe_allow_html=True)
-        st.page_link("pages/report.py", label="Report a problem", icon=":material/campaign:")
-        st.page_link("pages/track.py", label="Track an issue", icon=":material/package_2:")
-        st.page_link("pages/dashboard.py", label="Authority dashboard", icon=":material/account_balance:")
-        st.page_link("pages/about.py", label="About and status", icon=":material/info:")
+        st.page_link("app_pages/report.py", label="Report a problem", icon=":material/campaign:")
+        st.page_link("app_pages/track.py", label="Track an issue", icon=":material/package_2:")
+        st.page_link("app_pages/dashboard.py", label="Authority dashboard", icon=":material/account_balance:")
+        st.page_link("app_pages/about.py", label="About and status", icon=":material/info:")
         st.markdown('<div class="awz-foot">Lahore · LDA · LESCO · WASA · LWMC</div>', unsafe_allow_html=True)
 
 
@@ -198,6 +205,17 @@ def setup_notice() -> bool:
     from core.db import db_configured
 
     if db_configured():
+        from core.db import connect
+        try:
+            with connect() as c:
+                c.execute("select 1 from issues limit 1")
+        except Exception as e:
+            if "does not exist" in str(e):
+                st.error("The database is connected, but its tables are missing. In Supabase, open SQL Editor and run "
+                         "db/schema.sql, then db/seed.sql (see README).")
+                return False
+            st.error(f"Could not reach the database: {str(e).splitlines()[0][:150]}")
+            return False
         return True
     st.error("The database is not connected yet. Add DATABASE_URL to the app's secrets (see README).")
     return False
