@@ -36,7 +36,8 @@ core/schemas.py           # Pydantic schemas for AI output
 core/db.py                # all database queries
 core/routing.py           # categories, category -> authority table, severity weights
 core/config.py            # settings and secrets
-core/ui.py                # theme, sidebar, receipt stamp, QR code
+core/ui.py                # sidebar, phone tab bar, receipt stamp, QR code
+assets/style.css          # design system: Inter type scale, spacing, colours, motion
 assets/logo.svg           # Awaaz logo
 db/schema.sql             # tables
 db/seed.sql               # demo data (40 Issues, 120 Reports)
