@@ -1,7 +1,7 @@
 """Awaaz – civic complaints, tracked until fixed. Entry point for Streamlit Community Cloud."""
 import streamlit as st
 
-st.set_page_config(page_title="Awaaz", page_icon="assets/logo.svg", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Awaaz", page_icon="assets/logo.svg", layout="wide", initial_sidebar_state="auto")
 
 from core.ui import inject_css, sidebar  # noqa: E402
 

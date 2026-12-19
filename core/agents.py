@@ -7,6 +7,7 @@ and the page uses fallback rules, so a report is never lost.
 from __future__ import annotations
 
 import json
+import time
 
 import streamlit as st
 
@@ -26,7 +27,9 @@ DEFAULT_MODELS = [
     "gemini-3.1-flash-lite",
     "gemini-2.5-flash-lite",
 ]
-SKIP_TO_NEXT = ("404", "NOT_FOUND", "not found", "503", "UNAVAILABLE", "overloaded", "high demand", "500", "INTERNAL")
+REQUEST_TIMEOUT_MS = 12_000   # one Gemini call
+TOTAL_BUDGET_S = 18           # all models together, per agent call
+SKIP_TO_NEXT = ("timed out", "timeout", "Timeout", "ReadTimeout", "ConnectTimeout", "404", "NOT_FOUND", "not found", "503", "UNAVAILABLE", "overloaded", "high demand", "500", "INTERNAL")
 
 
 class AIError(Exception):
@@ -36,8 +39,9 @@ class AIError(Exception):
 @st.cache_resource(show_spinner=False)
 def _client(api_key: str):
     from google import genai
+    from google.genai import types
 
-    return genai.Client(api_key=api_key)
+    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS))
 
 
 def ai_configured() -> bool:
@@ -77,7 +81,10 @@ def _generate(system: str, prompt: str, schema) -> str:
         response_schema=schema,
     )
     last_error: Exception | None = None
+    started = time.monotonic()
     for model in _models():
+        if time.monotonic() - started > TOTAL_BUDGET_S:
+            raise AIError("Gemini is busy right now (no model answered in time)")
         try:
             response = client.models.generate_content(model=model, contents=prompt, config=config)
             st.session_state["_gemini_model"] = model
@@ -96,18 +103,15 @@ def _generate(system: str, prompt: str, schema) -> str:
 
 
 def _call(system: str, prompt: str, schema):
+    """One retry, but only for an invalid answer. Busy, missing or limited models go straight to the fallback."""
     error: Exception | None = None
-    for _ in range(2):  # one retry
+    for _ in range(2):
+        text = _generate(system, prompt, schema)  # raises AIError when no model answers
         try:
-            text = _generate(system, prompt, schema)
             return schema.model_validate_json(text)
-        except AIError as e:
-            if any(s in str(e) for s in ("429", "not set", "403", "400")):
-                raise  # won't fix itself on an immediate retry
+        except Exception as e:  # invalid JSON or schema mismatch: ask once more
             error = e
-        except Exception as e:  # invalid JSON or schema mismatch
-            error = e
-    raise AIError(str(error)[:220])
+    raise AIError(f"Gemini returned an invalid answer ({str(error)[:120]})")
 
 
 # ---------------------------------------------------------------- Classifier

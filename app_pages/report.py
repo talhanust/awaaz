@@ -154,7 +154,7 @@ if ss.rp_step == "Describe":
             d.update(description=text, area=(area or "").strip() or nearest_area(*pin), lat=pin[0], lng=pin[1])
             if photo is not None:
                 d["photo_bytes"], d["photo_mime"] = photo.getvalue(), photo.type or "image/jpeg"
-            with st.spinner("Understanding your complaint…"):
+            with st.spinner("Understanding your complaint… (up to 30 seconds when Gemini is busy)"):
                 c, source, warning = agents.classify(text, d["area"])
             d.update(category=c.category, severity=c.severity, summary_en=c.summary_en, language=c.language,
                      confidence=c.confidence, cls_source=source, warnings=[f"Classifier: {warning}; used fallback rules."]
@@ -190,7 +190,7 @@ elif ss.rp_step == "Review":
         go("Describe")
     if b2.button("Continue", type="primary", width="stretch"):
         d.update(category=cat, severity=sev, authority_id=auth)
-        with st.spinner("Checking if neighbours already reported this…"):
+        with st.spinner("Checking if neighbours already reported this… (up to 30 seconds when Gemini is busy)"):
             try:
                 cands = db.find_candidates(cat, d["lat"], d["lng"])
             except db.DBError as e:

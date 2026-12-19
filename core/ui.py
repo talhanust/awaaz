@@ -70,7 +70,84 @@ section[data-testid="stSidebar"] .awz-foot { color: #b9d8bf; font-size: 0.82rem;
 .awz-node.ai { background:#d98a0b; color:#1b2420; }
 .awz-node.end { background:#fff; color:#1b2420; border:1.5px solid #0f1f33; font-weight:500; }
 .awz-arrow { color:#7b8794; font-size:1.1rem; }
+/* ---- Always light, even when the phone is in dark mode or config.toml is missing ---- */
+:root { color-scheme: light; }
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] { background-color: #f5f7f4 !important; color: #1b2420 !important; }
+header[data-testid="stHeader"] { background-color: #f5f7f4 !important; }
+header[data-testid="stHeader"] * { color: #1b2420 !important; }
+[data-testid="stMain"] h1, [data-testid="stMain"] h2, [data-testid="stMain"] h3, [data-testid="stMain"] h4,
+[data-testid="stMain"] p, [data-testid="stMain"] li, [data-testid="stMain"] label, [data-testid="stMain"] span,
+[data-testid="stMain"] td, [data-testid="stMain"] th, [data-testid="stMain"] summary,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"], [data-testid="stMain"] [data-testid="stCaptionContainer"],
+[data-testid="stMain"] [data-testid="stWidgetLabel"] { color: #1b2420 !important; }
+[data-testid="stMain"] [data-testid="stCaptionContainer"] p, [data-testid="stMain"] .awz-muted,
+[data-testid="stMain"] .awz-lead { color: #4b5a52 !important; }
+/* inputs */
+[data-testid="stMain"] textarea, [data-testid="stMain"] input,
+[data-testid="stMain"] [data-baseweb="textarea"], [data-testid="stMain"] [data-baseweb="input"],
+[data-testid="stMain"] [data-baseweb="base-input"], [data-testid="stMain"] [data-baseweb="select"] > div {
+  background-color: #ffffff !important; color: #1b2420 !important; border-color: #c9d3c5 !important; }
+[data-testid="stMain"] textarea::placeholder, [data-testid="stMain"] input::placeholder { color: #7d8a82 !important; opacity: 1; }
+[data-baseweb="popover"] ul, [data-baseweb="popover"] li, [data-baseweb="menu"] { background-color: #ffffff !important; color: #1b2420 !important; }
+[data-testid="stMain"] [data-testid="stFileUploaderDropzone"] { background-color: #ffffff !important; }
+[data-testid="stMain"] [data-testid="stFileUploaderDropzone"] * { color: #1b2420 !important; }
+/* buttons, expanders, tabs, code */
+[data-testid="stMain"] .stButton > button[kind="secondary"], [data-testid="stMain"] .stLinkButton > a,
+[data-testid="stMain"] [data-testid="stFileUploaderDropzone"] button {
+  background-color: #ffffff !important; color: #1b2420 !important; border: 1px solid #c9d3c5 !important; }
+[data-testid="stMain"] .stButton > button[kind="primary"] *, [data-testid="stMain"] .stFormSubmitButton > button * { color: #ffffff !important; }
+[data-testid="stMain"] [data-testid="stExpander"] details { background-color: #ffffff !important; border-color: #d9e0d6 !important; }
+[data-testid="stMain"] [data-testid="stExpander"] summary:hover * { color: #0d6b38 !important; }
+[data-testid="stMain"] button[data-baseweb="tab"] p { color: #4b5a52 !important; }
+[data-testid="stMain"] button[data-baseweb="tab"][aria-selected="true"] p { color: #0d6b38 !important; font-weight: 700; }
+[data-testid="stMain"] [data-baseweb="tab-highlight"] { background-color: #0d6b38 !important; }
+[data-testid="stMain"] [data-testid="stCode"] pre, [data-testid="stMain"] [data-testid="stCode"] code {
+  background-color: #eef2ec !important; color: #1b2420 !important; }
+[data-testid="stMain"] [data-testid="stForm"] { background-color: #ffffff !important; border-color: #d9e0d6 !important; }
+[data-testid="stMain"] [data-testid="stMetricValue"] div { color: #1b2420 !important; }
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] { background-color: transparent; }
+/* keep coloured banners readable */
+[data-testid="stMain"] .awz-urgent, [data-testid="stMain"] .awz-urgent * { color: #ffffff !important; }
+[data-testid="stMain"] .awz-badge { color: #ffffff !important; }
+[data-testid="stMain"] .awz-node, [data-testid="stMain"] .awz-node span { color: #ffffff !important; }
+[data-testid="stMain"] .awz-node.ai, [data-testid="stMain"] .awz-node.ai span,
+[data-testid="stMain"] .awz-node.end, [data-testid="stMain"] .awz-node.end span { color: #1b2420 !important; }
+[data-testid="stMain"] .awz-stamp { color: #1b2420 !important; }
+[data-testid="stMain"] .awz-stamp.added { color: #0d6b38 !important; }
+
+/* alerts */
+[data-testid="stMain"] [data-testid="stAlertContainer"] { background-color: #e8f1fb !important; }
+[data-testid="stMain"] [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { background-color: #fff4d6 !important; }
+[data-testid="stMain"] [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { background-color: #fde8e8 !important; }
+[data-testid="stMain"] [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) { background-color: #e5f4e9 !important; }
+[data-testid="stMain"] [data-testid="stAlertContainer"] * { color: #1b2420 !important; }
+/* priority queue table */
+.awz-tablewrap { overflow-x: auto; border: 1px solid #d9e0d6; border-radius: 10px; background: #ffffff; margin: 6px 0 18px; max-height: 460px; overflow-y: auto; }
+.awz-table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+.awz-table th { position: sticky; top: 0; background: #eef2ec; text-align: left; padding: 9px 10px; white-space: nowrap; font-weight: 700; }
+.awz-table td { padding: 8px 10px; border-top: 1px solid #edf1eb; vertical-align: top; }
+.awz-table td.num, .awz-table th.num { text-align: right; white-space: nowrap; }
+.awz-table td.id { white-space: nowrap; font-weight: 600; }
+.awz-table tr.resolved td { opacity: 0.55; }
+.awz-table td:nth-child(3) { min-width: 240px; }
+
+/* ---- Phones ---- */
+@media (max-width: 640px) {
+  .block-container { padding: 1.2rem 1rem 3rem !important; }
+  h1 { font-size: 2.05rem !important; line-height: 1.15 !important; }
+  h2 { font-size: 1.45rem !important; }
+  h3 { font-size: 1.25rem !important; }
+  .awz-lead { font-size: 1rem; margin-bottom: 0.8rem; }
+  .awz-id { font-size: 1.35rem; }
+  .awz-card, .awz-receipt, .awz-voice { padding: 14px 16px; }
+  .awz-stamp { font-size: 1.35rem; }
+  .awz-flow { gap: 6px; }
+  .awz-arrow { display: none; }
+  section[data-testid="stSidebar"] { min-width: 0; }
+  [data-testid="stMain"] button[data-baseweb="tab"] p { font-size: 0.92rem; }
+}
 </style>
+
 """
 
 

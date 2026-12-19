@@ -2,7 +2,6 @@
 import hmac
 
 import folium
-import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
@@ -62,24 +61,25 @@ if not issues:
 # ------------------------------------------------------------------ ranked queue (FR-6.4)
 st.subheader("Priority queue")
 st.caption("Priority = number of reports × severity weight (low 1, medium 2, high 3, urgent 5). Ties: oldest first.")
-df = pd.DataFrame(
-    [
-        {
-            "Rank": i + 1,
-            "Issue ID": r["issue_id"],
-            "Summary": r["summary_en"],
-            "Area": r["area"],
-            "Category": CATEGORY_LABELS[r["category"]],
-            "Severity": r["severity"].capitalize(),
-            "Reports": r["report_count"],
-            "Priority": r["priority"],
-            "Status": STATUS_LABELS[r["status"]],
-            "Age (days)": r["age_days"],
-        }
-        for i, r in enumerate(issues)
-    ]
+import html as _html
+
+rows_html = []
+for i, r in enumerate(issues):
+    e = _html.escape
+    rows_html.append(
+        f'<tr class="{"resolved" if r["status"] == "resolved" else ""}">'
+        f'<td class="num">{i + 1}</td><td class="id">{e(r["issue_id"])}</td><td>{e(r["summary_en"])}</td>'
+        f'<td>{e(r["area"] or "")}</td><td>{CATEGORY_LABELS[r["category"]]}</td><td>{r["severity"].capitalize()}</td>'
+        f'<td class="num">{r["report_count"]}</td><td class="num"><b>{r["priority"]}</b></td>'
+        f'<td>{badge(r["status"])}</td><td class="num">{r["age_days"]}</td></tr>'
+    )
+st.markdown(
+    '<div class="awz-tablewrap"><table class="awz-table"><thead><tr><th class="num">Rank</th><th>Issue ID</th>'
+    '<th>Summary</th><th>Area</th><th>Category</th><th>Severity</th><th class="num">Reports</th>'
+    '<th class="num">Priority</th><th>Status</th><th class="num">Age (days)</th></tr></thead><tbody>'
+    + "".join(rows_html) + "</tbody></table></div>",
+    unsafe_allow_html=True,
 )
-st.dataframe(df, hide_index=True, width="stretch", height=min(420, 38 + 35 * len(df)))
 
 # ------------------------------------------------------------------ map (FR-6.5)
 st.subheader("Map")
@@ -111,7 +111,7 @@ issue = db.get_issue(sel)
 reports = db.get_reports(sel)
 
 st.markdown(
-    f'<div class="awz-card"><div class="awz-big">{issue["issue_id"]}</div>'
+    f'<div class="awz-card"><div class="awz-id">{issue["issue_id"]}</div>'
     f'<div style="margin:6px 0">{badge(issue["status"])}</div><div>{issue["summary_en"]}</div>'
     f'<div class="awz-muted">{CATEGORY_LABELS[issue["category"]]} · {issue["severity"].capitalize()} · '
     f'{issue["authority_id"]} · {issue["area"] or ""} · {issue["report_count"]} report(s) · '

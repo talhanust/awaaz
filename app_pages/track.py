@@ -32,7 +32,7 @@ if issue_id:
 
     st.query_params["ref"] = issue["issue_id"]
     st.markdown(
-        f'<div class="awz-card"><div class="awz-big">{issue["issue_id"]}</div>'
+        f'<div class="awz-card"><div class="awz-id">{issue["issue_id"]}</div>'
         f'<div style="margin:6px 0">{badge(issue["status"])}</div>'
         f'<div>{issue["summary_en"]}</div>'
         f'<div class="awz-muted">{CATEGORY_LABELS[issue["category"]]} · {issue["severity"].capitalize()} · '
