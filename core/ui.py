@@ -25,29 +25,70 @@ h1 { font-weight: 800 !important; letter-spacing: -0.5px; }
 h2, h3 { font-weight: 700 !important; }
 .awz-lead { font-size: 1.12rem; opacity: 0.8; max-width: 760px; margin: -0.4rem 0 1.2rem; line-height: 1.6; }
 
-/* sidebar */
-section[data-testid="stSidebar"] { min-width: 300px; background-color: #0b4a1c !important; }
-section[data-testid="stSidebar"] > div { background-color: #0b4a1c !important; }
-section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] svg,
-section[data-testid="stSidebar"] [data-testid="stIconMaterial"] { color: #ffffff !important; }
-section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] span { color: #ffffff !important; }
-section[data-testid="stSidebar"] .awz-tag { color: #e8f3ea; font-size: 1.02rem; line-height: 1.5; margin: 2px 0 18px; }
-section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] { padding: 6px 10px; border-radius: 8px; }
-section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] p { color: #ffffff !important; font-size: 1.02rem; }
-section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]:hover { background: #14612a; }
-section[data-testid="stSidebar"] .awz-foot { color: #b9d8bf; font-size: 0.82rem; margin-top: 28px; }
+/* ---------------------------------------------------------------- sidebar */
+section[data-testid="stSidebar"] { min-width: 300px; background: linear-gradient(180deg, #0d5221 0%, #0a4419 55%, #083816 100%) !important;
+  border-right: 1px solid rgba(255,255,255,0.06); box-shadow: 4px 0 24px rgba(5, 30, 12, 0.18);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), min-width 320ms cubic-bezier(0.22, 1, 0.36, 1), margin 320ms cubic-bezier(0.22, 1, 0.36, 1) !important; }
+section[data-testid="stSidebar"] > div { background: transparent !important; }
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 0.6rem; }
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.15rem; }
+.awz-brand { display: block; padding: 4px 0 14px; }
+.awz-brand img { display: block; width: 228px; height: auto; margin: 0 0 0 -6px; animation: awzBrandIn 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+section[data-testid="stSidebar"] .awz-tag { color: #d7eadb; font-size: 0.98rem; line-height: 1.5; margin: 0; padding: 10px 0 8px; opacity: 0.9; }
+section[data-testid="stSidebar"] .awz-section { color: #8fc39b; font-size: 0.7rem; font-weight: 700; letter-spacing: 1.4px;
+  text-transform: uppercase; margin: 0 0 0 14px; padding: 20px 0 12px; }
+/* nav items */
+section[data-testid="stSidebar"] [class*="st-key-awznav_"] { position: relative; }
+section[data-testid="stSidebar"] [class*="st-key-awznav_"] a[data-testid="stPageLink-NavLink"] {
+  position: relative; padding: 10px 14px !important; border-radius: 10px; background: transparent !important;
+  transition: background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease; }
+section[data-testid="stSidebar"] [class*="st-key-awznav_"] a[data-testid="stPageLink-NavLink"] p,
+section[data-testid="stSidebar"] [class*="st-key-awznav_"] a[data-testid="stPageLink-NavLink"] span {
+  color: #e4f1e7 !important; font-size: 1rem; font-weight: 500; transition: color 180ms ease; }
+section[data-testid="stSidebar"] [class*="st-key-awznav_idle"] a[data-testid="stPageLink-NavLink"]:hover {
+  background: rgba(255,255,255,0.08) !important; transform: translateX(4px); }
+section[data-testid="stSidebar"] [class*="st-key-awznav_idle"] a[data-testid="stPageLink-NavLink"]:hover p,
+section[data-testid="stSidebar"] [class*="st-key-awznav_idle"] a[data-testid="stPageLink-NavLink"]:hover span { color: #ffffff !important; }
+section[data-testid="stSidebar"] [class*="st-key-awznav_idle"] a[data-testid="stPageLink-NavLink"]:active { transform: translateX(4px) scale(0.98); }
+section[data-testid="stSidebar"] [class*="st-key-awznav_active"] a[data-testid="stPageLink-NavLink"] {
+  background: rgba(255,255,255,0.14) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 6px 18px rgba(0,0,0,0.14); }
+section[data-testid="stSidebar"] [class*="st-key-awznav_active"] a[data-testid="stPageLink-NavLink"] p,
+section[data-testid="stSidebar"] [class*="st-key-awznav_active"] a[data-testid="stPageLink-NavLink"] span { color: #ffffff !important; font-weight: 700; }
+section[data-testid="stSidebar"] [class*="st-key-awznav_active"] a[data-testid="stPageLink-NavLink"]::before {
+  content: ""; position: absolute; left: -2px; top: 9px; bottom: 9px; width: 4px; border-radius: 4px; background: #f08a24;
+  animation: awzBarIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* footer */
+section[data-testid="stSidebar"] .awz-foot { color: #cfe6d4; font-size: 0.85rem; margin: 26px 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+section[data-testid="stSidebar"] .awz-foot-sub { flex-basis: 100%; color: #8fc39b; font-size: 0.76rem; letter-spacing: 0.4px; }
+.awz-live { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74,222,128,0.6); animation: awzPulse 2.2s ease-out infinite; }
+/* collapse / expand buttons */
+[data-testid="stSidebarCollapseButton"] button, [data-testid="stExpandSidebarButton"] {
+  border-radius: 10px !important; transition: background-color 160ms ease, transform 160ms ease; }
+[data-testid="stSidebarCollapseButton"] button:hover { background: rgba(255,255,255,0.12) !important; }
+[data-testid="stExpandSidebarButton"]:hover { background: rgba(13,107,56,0.10) !important; transform: translateX(2px); }
 
 /* buttons */
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button, .stLinkButton > a {
   min-height: 46px; font-weight: 600; border-radius: 8px; }
+.stButton > button, .stFormSubmitButton > button, .stDownloadButton > button, .stLinkButton > a {
+  transition: background-color 160ms ease, box-shadow 200ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease !important; }
 .stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primaryFormSubmit"] {
-  background-color: #0d6b38 !important; border-color: #0d6b38 !important; color: #ffffff !important; }
+  background: linear-gradient(180deg, #11793f 0%, #0d6b38 100%) !important; border-color: #0d6b38 !important; color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(13,107,56,0.25), 0 4px 12px rgba(13,107,56,0.18); }
+.stButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primaryFormSubmit"]:hover {
+  transform: translateY(-1px); box-shadow: 0 2px 4px rgba(13,107,56,0.28), 0 10px 24px rgba(13,107,56,0.24); filter: brightness(1.04); }
+.stButton > button[kind="secondary"]:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(27,36,32,0.08); border-color: #0d6b38 !important; }
+.stButton > button:active, .stFormSubmitButton > button:active { transform: translateY(0) scale(0.985) !important; box-shadow: none; }
+.stButton > button:focus-visible, .stFormSubmitButton > button:focus-visible { outline: 3px solid rgba(240,138,36,0.55) !important; outline-offset: 2px; }
 .stApp { background-color: #f5f7f4; }
 
 /* cards, badges, banners */
 .awz-badge { display:inline-block; padding:3px 11px; border-radius:999px; color:#fff; font-size:0.85rem; font-weight:600; }
-.awz-card { background:#ffffff; border:1px solid #d9e0d6; border-radius:12px; padding:18px 22px; margin:8px 0 16px; }
-.awz-receipt { background:#ffffff; border:1.5px dashed #b7c3b3; border-radius:12px; padding:20px 24px; margin:6px 0 10px; }
+.awz-card { background:#ffffff; border:1px solid #e1e7de; border-radius:14px; padding:18px 22px; margin:8px 0 16px;
+  box-shadow: 0 1px 2px rgba(16,40,24,0.04), 0 8px 24px rgba(16,40,24,0.05); transition: box-shadow 220ms ease, transform 220ms ease; }
+.awz-card:hover { box-shadow: 0 2px 4px rgba(16,40,24,0.05), 0 14px 32px rgba(16,40,24,0.08); }
+.awz-receipt { background:#ffffff; border:1.5px dashed #b7c3b3; border-radius:14px; padding:20px 24px; margin:6px 0 10px;
+  box-shadow: 0 10px 30px rgba(16,40,24,0.07); animation: awzRise 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .awz-id { font-size:1.75rem; font-weight:800; letter-spacing:0.5px; }
 .awz-muted { opacity:0.68; font-size:0.93rem; }
 .awz-urgent { background:#b91c1c; color:#fff; padding:14px 18px; border-radius:10px; font-size:1.05rem; margin:4px 0 14px; }
@@ -55,7 +96,7 @@ section[data-testid="stSidebar"] .awz-foot { color: #b9d8bf; font-size: 0.82rem;
 .awz-voice { background:#fff7e6; border:1px solid #f3c77a; border-radius:12px; padding:18px 22px; margin:6px 0 14px; }
 
 /* FILED stamp */
-.awz-stamp { display:inline-block; border:4px double #1b2420; padding:4px 18px; font-family:'Courier New', monospace;
+.awz-stamp { animation: awzStamp 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; display:inline-block; border:4px double #1b2420; padding:4px 18px; font-family:'Courier New', monospace;
   font-weight:900; font-size:1.7rem; letter-spacing:3px; transform:rotate(-4deg); margin:6px 0 14px; color:#1b2420; }
 .awz-stamp.added { border-color:#0d6b38; color:#0d6b38; }
 
@@ -131,6 +172,39 @@ header[data-testid="stHeader"] * { color: #1b2420 !important; }
 .awz-table tr.resolved td { opacity: 0.55; }
 .awz-table td:nth-child(3) { min-width: 240px; }
 
+/* ---------------------------------------------------------------- motion */
+[data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] > div { animation: awzRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+[data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] > div:nth-child(2) { animation-delay: 40ms; }
+[data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] > div:nth-child(3) { animation-delay: 80ms; }
+[data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] > div:nth-child(4) { animation-delay: 120ms; }
+[data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] > div:nth-child(n+5) { animation-delay: 160ms; }
+header[data-testid="stHeader"] { background: rgba(245,247,244,0.78) !important; backdrop-filter: saturate(160%) blur(10px); -webkit-backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 1px solid rgba(27,36,32,0.05); }
+[data-testid="stMain"] [data-baseweb="tab-highlight"] { transition: left 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1) !important; }
+[data-testid="stMain"] button[data-baseweb="tab"] { transition: color 160ms ease; }
+[data-testid="stMain"] [data-testid="stExpander"] details { border-radius: 12px !important; transition: box-shadow 200ms ease; }
+[data-testid="stMain"] [data-testid="stExpander"] details[open] { box-shadow: 0 8px 24px rgba(16,40,24,0.06); }
+[data-testid="stMain"] textarea:focus, [data-testid="stMain"] input:focus { box-shadow: 0 0 0 3px rgba(13,107,56,0.16) !important; }
+[data-testid="stMain"] [data-baseweb="textarea"], [data-testid="stMain"] [data-baseweb="input"], [data-testid="stMain"] [data-baseweb="select"] > div {
+  transition: border-color 160ms ease, box-shadow 160ms ease; border-radius: 10px !important; }
+[data-testid="stMain"] [data-baseweb="textarea"]:focus-within, [data-testid="stMain"] [data-baseweb="input"]:focus-within {
+  border-color: #0d6b38 !important; box-shadow: 0 0 0 3px rgba(13,107,56,0.14) !important; }
+[data-testid="stMain"] [data-testid="stMetric"] { background:#ffffff; border:1px solid #e1e7de; border-radius:14px; padding:14px 16px;
+  box-shadow: 0 1px 2px rgba(16,40,24,0.04), 0 8px 20px rgba(16,40,24,0.04); }
+[data-testid="stMain"] .awz-table tbody tr { transition: background-color 140ms ease; }
+[data-testid="stMain"] .awz-table tbody tr:hover { background: #f3f8f3; }
+[data-testid="stToast"] { border-radius: 12px !important; box-shadow: 0 12px 32px rgba(0,0,0,0.16) !important; }
+* { scrollbar-width: thin; scrollbar-color: rgba(27,36,32,0.25) transparent; }
+
+@keyframes awzRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes awzBrandIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes awzBarIn { from { transform: scaleY(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes awzStamp { 0% { opacity: 0; transform: rotate(-4deg) scale(1.6); } 70% { opacity: 1; transform: rotate(-4deg) scale(0.96); } 100% { transform: rotate(-4deg) scale(1); } }
+@keyframes awzPulse { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.55); } 80% { box-shadow: 0 0 0 8px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
 /* ---- Phones ---- */
 @media (max-width: 640px) {
   .block-container { padding: 1.2rem 1rem 3rem !important; }
@@ -161,16 +235,29 @@ def _logo_data_uri() -> str:
     return "data:image/svg+xml;base64," + base64.b64encode(svg).decode()
 
 
-def sidebar() -> None:
+NAV = [
+    ("For residents", [("report", "app_pages/report.py", "Report a problem", ":material/campaign:"),
+                       ("track", "app_pages/track.py", "Track an issue", ":material/package_2:")]),
+    ("For departments", [("dashboard", "app_pages/dashboard.py", "Authority dashboard", ":material/account_balance:")]),
+    ("System", [("about", "app_pages/about.py", "About and status", ":material/info:")]),
+]
+
+
+def sidebar(current: str = "report") -> None:
     with st.sidebar:
-        st.markdown(f'<img src="{_logo_data_uri()}" alt="Awaaz" style="width:240px;margin:6px 0 4px -4px">',
-                    unsafe_allow_html=True)
+        st.markdown(f'<div class="awz-brand"><img src="{_logo_data_uri()}" alt="Awaaz"></div>', unsafe_allow_html=True)
         st.markdown('<div class="awz-tag">Report it once. Follow it until it\'s fixed.</div>', unsafe_allow_html=True)
-        st.page_link("app_pages/report.py", label="Report a problem", icon=":material/campaign:")
-        st.page_link("app_pages/track.py", label="Track an issue", icon=":material/package_2:")
-        st.page_link("app_pages/dashboard.py", label="Authority dashboard", icon=":material/account_balance:")
-        st.page_link("app_pages/about.py", label="About and status", icon=":material/info:")
-        st.markdown('<div class="awz-foot">Lahore · LDA · LESCO · WASA · LWMC</div>', unsafe_allow_html=True)
+        for section, items in NAV:
+            st.markdown(f'<div class="awz-section">{section}</div>', unsafe_allow_html=True)
+            for slug, path, label, icon in items:
+                state = "active" if slug == current else "idle"
+                with st.container(key=f"awznav_{state}_{slug}"):
+                    st.page_link(path, label=label, icon=icon)
+        st.markdown(
+            '<div class="awz-foot"><span class="awz-live"></span>Live · Lahore'
+            '<div class="awz-foot-sub">LDA · LESCO · WASA · LWMC</div></div>',
+            unsafe_allow_html=True,
+        )
 
 
 def page_header(title: str, lead: str) -> None:

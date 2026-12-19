@@ -14,5 +14,5 @@ pages = [
 
 nav = st.navigation(pages, position="hidden")
 inject_css()
-sidebar()
+sidebar(nav.url_path or "report")
 nav.run()
