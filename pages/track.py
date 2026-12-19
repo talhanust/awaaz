@@ -5,18 +5,16 @@ from streamlit_folium import st_folium
 
 from core import db
 from core.routing import CATEGORY_LABELS
-from core.ui import badge, inject_css, rounded, setup_notice, timeline
+from core.ui import badge, page_header, rounded, setup_notice, timeline
 
-inject_css()
-st.title("Track my complaint")
-st.caption("Enter the reference ID from your receipt, for example AWZ-LHR-00231.")
+page_header("Track an issue", "Enter the reference ID from your receipt, for example AWZ-LHR-00231.")
 
 if not setup_notice():
     st.stop()
 
 incoming = st.session_state.pop("track_id", None)
 if incoming or "track_input" not in st.session_state:
-    st.session_state["track_input"] = incoming or st.query_params.get("id", "")
+    st.session_state["track_input"] = incoming or st.query_params.get("ref", "") or st.query_params.get("id", "")
 with st.form("track"):
     st.text_input("Reference ID", key="track_input", placeholder="AWZ-LHR-00231")
     st.form_submit_button("Track", type="primary", width="stretch")
@@ -32,14 +30,14 @@ if issue_id:
         st.warning("No complaint found with this ID. Check it and try again.")
         st.stop()
 
-    st.query_params["id"] = issue["issue_id"]
+    st.query_params["ref"] = issue["issue_id"]
     st.markdown(
         f'<div class="awz-card"><div class="awz-big">{issue["issue_id"]}</div>'
         f'<div style="margin:6px 0">{badge(issue["status"])}</div>'
         f'<div>{issue["summary_en"]}</div>'
         f'<div class="awz-muted">{CATEGORY_LABELS[issue["category"]]} · {issue["severity"].capitalize()} · '
         f'{issue["authority_name"]} · {issue["area"] or ""}</div>'
-        f'<div style="margin-top:6px"><b>{issue["report_count"]}</b> people reported this</div></div>',
+        f'<div style="margin-top:6px"><b>{issue["report_count"]}</b> resident(s) backing it</div></div>',
         unsafe_allow_html=True,
     )
 

@@ -1,29 +1,68 @@
-"""Shared UI helpers: styling, badges, status timeline, area lookup, rounding."""
+"""Shared UI: theme CSS, sidebar with logo, badges, stamp, timeline, QR code, helpers."""
 from __future__ import annotations
 
+import base64
 import hashlib
+import io
 import math
 import time
 import uuid
 from datetime import datetime
+from pathlib import Path
 
 import streamlit as st
 
-from core.config import AREAS, RATE_LIMIT_PER_HOUR
+from core.config import AREAS, RATE_LIMIT_PER_HOUR, secret
 from core.routing import STATUS_COLOR, STATUS_LABELS, STATUSES
+
+ROOT = Path(__file__).resolve().parent.parent
 
 CSS = """
 <style>
-.stButton > button, .stDownloadButton > button, .stFormSubmitButton > button { min-height: 44px; font-weight: 600; }
-.awz-badge { display:inline-block; padding:2px 10px; border-radius:999px; color:#fff; font-size:0.85rem; font-weight:600; }
-.awz-urgent { background:#dc2626; color:#fff; padding:14px 18px; border-radius:10px; font-size:1.05rem; margin-bottom:12px; }
+/* layout */
+.block-container { padding-top: 2.2rem; max-width: 1180px; }
+h1 { font-weight: 800 !important; letter-spacing: -0.5px; }
+h2, h3 { font-weight: 700 !important; }
+.awz-lead { font-size: 1.12rem; opacity: 0.8; max-width: 760px; margin: -0.4rem 0 1.2rem; line-height: 1.6; }
+
+/* sidebar */
+section[data-testid="stSidebar"] { min-width: 300px; }
+section[data-testid="stSidebar"] .awz-tag { color: #e8f3ea; font-size: 1.02rem; line-height: 1.5; margin: 2px 0 18px; }
+section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] { padding: 6px 10px; border-radius: 8px; }
+section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] p { color: #ffffff !important; font-size: 1.02rem; }
+section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]:hover { background: #14612a; }
+section[data-testid="stSidebar"] .awz-foot { color: #b9d8bf; font-size: 0.82rem; margin-top: 28px; }
+
+/* buttons */
+.stButton > button, .stDownloadButton > button, .stFormSubmitButton > button, .stLinkButton > a {
+  min-height: 46px; font-weight: 600; border-radius: 8px; }
+
+/* cards, badges, banners */
+.awz-badge { display:inline-block; padding:3px 11px; border-radius:999px; color:#fff; font-size:0.85rem; font-weight:600; }
+.awz-card { background:#ffffff; border:1px solid #d9e0d6; border-radius:12px; padding:18px 22px; margin:8px 0 16px; }
+.awz-receipt { background:#ffffff; border:1.5px dashed #b7c3b3; border-radius:12px; padding:20px 24px; margin:6px 0 10px; }
+.awz-id { font-size:1.75rem; font-weight:800; letter-spacing:0.5px; }
+.awz-muted { opacity:0.68; font-size:0.93rem; }
+.awz-urgent { background:#b91c1c; color:#fff; padding:14px 18px; border-radius:10px; font-size:1.05rem; margin:4px 0 14px; }
 .awz-urgent a { color:#fff; text-decoration:underline; font-weight:700; }
-.awz-card { border:1px solid rgba(128,128,128,0.35); border-radius:12px; padding:16px 18px; margin:6px 0 14px; }
-.awz-big { font-size:1.6rem; font-weight:700; letter-spacing:0.5px; }
+.awz-voice { background:#fff7e6; border:1px solid #f3c77a; border-radius:12px; padding:18px 22px; margin:6px 0 14px; }
+
+/* FILED stamp */
+.awz-stamp { display:inline-block; border:4px double #1b2420; padding:4px 18px; font-family:'Courier New', monospace;
+  font-weight:900; font-size:1.7rem; letter-spacing:3px; transform:rotate(-4deg); margin:6px 0 14px; color:#1b2420; }
+.awz-stamp.added { border-color:#0d6b38; color:#0d6b38; }
+
+/* status timeline */
 .awz-step { display:flex; align-items:flex-start; gap:12px; margin:0 0 4px; }
 .awz-dot { width:16px; height:16px; border-radius:50%; margin-top:4px; flex:0 0 16px; }
-.awz-line { border-left:2px solid rgba(128,128,128,0.35); height:18px; margin:0 0 4px 7px; }
-.awz-muted { opacity:0.7; font-size:0.9rem; }
+.awz-line { border-left:2px solid #cfd8cc; height:18px; margin:0 0 4px 7px; }
+
+/* agent flow diagram on About */
+.awz-flow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0 24px; }
+.awz-node { background:#0f1f33; color:#fff; border-radius:10px; padding:9px 14px; font-size:0.86rem; font-weight:600; }
+.awz-node.ai { background:#d98a0b; color:#1b2420; }
+.awz-node.end { background:#fff; color:#1b2420; border:1.5px solid #0f1f33; font-weight:500; }
+.awz-arrow { color:#7b8794; font-size:1.1rem; }
 </style>
 """
 
@@ -32,9 +71,36 @@ def inject_css() -> None:
     st.markdown(CSS, unsafe_allow_html=True)
 
 
+@st.cache_data(show_spinner=False)
+def _logo_data_uri() -> str:
+    svg = (ROOT / "assets" / "logo.svg").read_bytes()
+    return "data:image/svg+xml;base64," + base64.b64encode(svg).decode()
+
+
+def sidebar() -> None:
+    with st.sidebar:
+        st.markdown(f'<img src="{_logo_data_uri()}" alt="Awaaz" style="width:240px;margin:6px 0 4px -4px">',
+                    unsafe_allow_html=True)
+        st.markdown('<div class="awz-tag">Report it once. Follow it until it\'s fixed.</div>', unsafe_allow_html=True)
+        st.page_link("pages/report.py", label="Report a problem", icon=":material/campaign:")
+        st.page_link("pages/track.py", label="Track an issue", icon=":material/package_2:")
+        st.page_link("pages/dashboard.py", label="Authority dashboard", icon=":material/account_balance:")
+        st.page_link("pages/about.py", label="About and status", icon=":material/info:")
+        st.markdown('<div class="awz-foot">Lahore · LDA · LESCO · WASA · LWMC</div>', unsafe_allow_html=True)
+
+
+def page_header(title: str, lead: str) -> None:
+    st.title(title)
+    st.markdown(f'<div class="awz-lead">{lead}</div>', unsafe_allow_html=True)
+
+
 def badge(status: str) -> str:
     color = STATUS_COLOR.get(status, "#6b7280")
     return f'<span class="awz-badge" style="background:{color}">{STATUS_LABELS.get(status, status)}</span>'
+
+
+def stamp(text: str = "FILED", added: bool = False) -> None:
+    st.markdown(f'<div class="awz-stamp{" added" if added else ""}">{text}</div>', unsafe_allow_html=True)
 
 
 def fmt_time(ts) -> str:
@@ -54,7 +120,7 @@ def timeline(current: str, events: list[dict]) -> None:
     html = []
     for i, s in enumerate(STATUSES):
         done = i <= current_idx
-        color = STATUS_COLOR[s] if done else "rgba(128,128,128,0.35)"
+        color = STATUS_COLOR[s] if done else "#cfd8cc"
         when = fmt_time(reached.get(s)) if done else "pending"
         weight = "700" if i == current_idx else "500"
         html.append(
@@ -65,6 +131,34 @@ def timeline(current: str, events: list[dict]) -> None:
         if i < len(STATUSES) - 1:
             html.append('<div class="awz-line"></div>')
     st.markdown("".join(html), unsafe_allow_html=True)
+
+
+def app_url() -> str:
+    url = secret("APP_URL")
+    if url:
+        return url.rstrip("/")
+    try:
+        full = str(st.context.url or "")
+        if full.startswith("http"):
+            parts = full.split("/")
+            return "/".join(parts[:3])
+    except Exception:
+        pass
+    return ""
+
+
+def track_url(issue_id: str) -> str:
+    base = app_url()
+    return f"{base}/track?ref={issue_id}" if base else f"/track?ref={issue_id}"
+
+
+def qr_png(text: str) -> bytes:
+    import qrcode
+
+    img = qrcode.make(text, box_size=6, border=2)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
 
 
 def distance_m(a: tuple[float, float], b: tuple[float, float]) -> float:

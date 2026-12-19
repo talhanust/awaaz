@@ -1,17 +1,18 @@
 """Awaaz – civic complaints, tracked until fixed. Entry point for Streamlit Community Cloud."""
 import streamlit as st
 
-st.set_page_config(page_title="Awaaz", page_icon="📣", layout="wide")
+st.set_page_config(page_title="Awaaz", page_icon="assets/logo.svg", layout="wide", initial_sidebar_state="expanded")
+
+from core.ui import inject_css, sidebar  # noqa: E402
 
 pages = [
-    st.Page("pages/report.py", title="Report a problem", icon="📝", default=True),
-    st.Page("pages/track.py", title="Track my complaint", icon="🔎"),
-    st.Page("pages/dashboard.py", title="Authority dashboard", icon="🏛️"),
-    st.Page("pages/about.py", title="About", icon="ℹ️"),
+    st.Page("pages/report.py", title="Report a problem", icon=":material/campaign:", url_path="report", default=True),
+    st.Page("pages/track.py", title="Track an issue", icon=":material/package_2:", url_path="track"),
+    st.Page("pages/dashboard.py", title="Authority dashboard", icon=":material/account_balance:", url_path="dashboard"),
+    st.Page("pages/about.py", title="About and status", icon=":material/info:", url_path="about"),
 ]
 
-with st.sidebar:
-    st.markdown("## 📣 Awaaz")
-    st.caption("Your complaint doesn't end when you file it. It ends when it's fixed.")
-
-st.navigation(pages).run()
+nav = st.navigation(pages, position="hidden")
+inject_css()
+sidebar()
+nav.run()

@@ -1,7 +1,8 @@
 """The two AI agents (Classifier and Matcher) on the free Google Gemini API.
 
-Every output is JSON, validated with Pydantic. An invalid output is retried once;
-a second failure raises AIError so the page can switch to its manual fallback.
+Every output is JSON, validated with Pydantic. If a model is missing or overloaded (404 / 503),
+the next model is tried. An invalid output is retried once. If everything fails, AIError is raised
+and the page uses fallback rules, so a report is never lost.
 """
 from __future__ import annotations
 
@@ -10,9 +11,22 @@ import json
 import streamlit as st
 
 from core.config import secret
+from core.routing import fallback_classify
 from core.schemas import Classification, MatchResult
 
-DEFAULT_MODELS = ["gemini-flash-latest", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-lite-latest"]
+DEFAULT_MODELS = [
+    "gemini-flash-latest",
+    "gemini-3.8-flash",
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-2.5-flash",
+    "gemini-flash-lite-latest",
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash-lite",
+]
+SKIP_TO_NEXT = ("404", "NOT_FOUND", "not found", "503", "UNAVAILABLE", "overloaded", "high demand", "500", "INTERNAL")
 
 
 class AIError(Exception):
@@ -30,11 +44,23 @@ def ai_configured() -> bool:
     return bool(secret("GEMINI_API_KEY"))
 
 
+def current_model() -> str | None:
+    return st.session_state.get("_gemini_model") or secret("GEMINI_MODEL")
+
+
 def _models() -> list[str]:
-    chosen = secret("GEMINI_MODEL")
-    working = st.session_state.get("_gemini_model")
-    order = [m for m in [working, chosen] if m] + DEFAULT_MODELS
-    return list(dict.fromkeys(order))
+    order = [st.session_state.get("_gemini_model"), secret("GEMINI_MODEL")] + DEFAULT_MODELS
+    return list(dict.fromkeys(m for m in order if m))
+
+
+def _short(e: Exception) -> str:
+    msg = str(e)
+    for marker in ("'message': '", '"message": "'):
+        if marker in msg:
+            msg = msg.split(marker, 1)[1].split("'" if marker.startswith("'") else '"', 1)[0]
+            break
+    code = next((c for c in ("429", "503", "500", "404", "403", "400") if c in str(e)), "")
+    return f"Gemini {code}: {msg}".strip()[:220] if code else msg[:220]
 
 
 def _generate(system: str, prompt: str, schema) -> str:
@@ -56,15 +82,17 @@ def _generate(system: str, prompt: str, schema) -> str:
             response = client.models.generate_content(model=model, contents=prompt, config=config)
             st.session_state["_gemini_model"] = model
             return response.text or ""
-        except Exception as e:  # try the next model only when this one doesn't exist
+        except Exception as e:
             msg = str(e)
             last_error = e
-            if "404" in msg or "NOT_FOUND" in msg or "not found" in msg.lower():
+            if any(s in msg for s in SKIP_TO_NEXT):  # missing or overloaded: try the next model
+                if st.session_state.get("_gemini_model") == model:
+                    st.session_state.pop("_gemini_model", None)
                 continue
             if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
-                raise AIError("Free-tier limit reached. Try again in a minute.") from e
-            raise AIError(msg[:200]) from e
-    raise AIError(f"No Gemini model available: {last_error}")
+                raise AIError("Gemini 429: free-tier limit reached. Try again in a minute.") from e
+            raise AIError(_short(e)) from e
+    raise AIError(_short(last_error) if last_error else "No Gemini model available")
 
 
 def _call(system: str, prompt: str, schema):
@@ -74,13 +102,12 @@ def _call(system: str, prompt: str, schema):
             text = _generate(system, prompt, schema)
             return schema.model_validate_json(text)
         except AIError as e:
-            # Limits and missing keys won't fix themselves on an immediate retry.
-            if "limit" in str(e).lower() or "not set" in str(e):
-                raise
+            if any(s in str(e) for s in ("429", "not set", "403", "400")):
+                raise  # won't fix itself on an immediate retry
             error = e
         except Exception as e:  # invalid JSON or schema mismatch
             error = e
-    raise AIError(str(error)[:200])
+    raise AIError(str(error)[:220])
 
 
 # ---------------------------------------------------------------- Classifier
@@ -110,9 +137,14 @@ Examples:
 """
 
 
-def classify(description: str, area: str) -> Classification:
+def classify(description: str, area: str) -> tuple[Classification, str, str | None]:
+    """Returns (classification, source, warning). source is the Gemini model name or 'fallback rules'."""
     prompt = f"Area: {area or 'unknown'}, Lahore\nComplaint: {description}"
-    return _call(CLASSIFIER_SYSTEM, prompt, Classification)
+    try:
+        result = _call(CLASSIFIER_SYSTEM, prompt, Classification)
+        return result, current_model() or "Gemini", None
+    except AIError as e:
+        return Classification(**fallback_classify(description)), "fallback rules", f"Gemini unavailable ({e})"
 
 
 # ---------------------------------------------------------------- Matcher
@@ -144,3 +176,26 @@ def match(description: str, summary_en: str, candidates: list[dict]) -> MatchRes
     if result.match_issue_id and result.match_issue_id not in valid_ids:
         result.match_issue_id = None
     return result
+
+
+# ---------------------------------------------------------------- connection test (About page)
+def available_models() -> list[str]:
+    """Flash text models this key can call."""
+    key = secret("GEMINI_API_KEY")
+    if not key:
+        return []
+    names = []
+    for m in _client(key).models.list():
+        name = (getattr(m, "name", "") or "").replace("models/", "")
+        actions = getattr(m, "supported_actions", None) or []
+        if "flash" in name and (not actions or "generateContent" in actions):
+            names.append(name)
+    return sorted(set(names))
+
+
+def test_connection() -> tuple[bool, str]:
+    try:
+        _call("Reply with JSON only.", "Return {\"match_issue_id\": null, \"reason\": \"ok\"}", MatchResult)
+        return True, f"Gemini answered using {current_model()}"
+    except AIError as e:
+        return False, str(e)

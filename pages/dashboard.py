@@ -10,10 +10,9 @@ from core import db
 from core.config import CENTER, secret
 from core.routing import (AUTHORITIES, AUTHORITY_NAMES, CATEGORIES, CATEGORY_LABELS, SEVERITY_COLOR, STATUS_LABELS,
                           STATUSES)
-from core.ui import badge, fmt_time, inject_css, setup_notice, timeline
+from core.ui import badge, fmt_time, page_header, setup_notice, timeline
 
-inject_css()
-st.title("Authority dashboard")
+page_header("Authority dashboard", "One de-duplicated queue per department, ranked by how many residents are affected and how serious it is.")
 
 if not setup_notice():
     st.stop()

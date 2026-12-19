@@ -19,7 +19,9 @@ Issue, and officers work a single prioritised queue.
 | F5 | Track a complaint: status timeline, report count, approximate location |
 | F6 | Authority dashboard: password, filters, counters, priority queue, map, status updates |
 
-If the AI is unavailable or the free-tier limit is reached, citizens pick the category themselves and the report is still saved.
+If Gemini is busy (503) or a model is missing, Awaaz automatically tries the next Flash model. If every model fails or
+the free-tier limit is reached, keyword **fallback rules** classify the report and the citizen confirms the category,
+so a report is never lost. **About and status → Test AI connection** shows which model answered and which models your key can use.
 
 ## Project structure
 
@@ -34,7 +36,8 @@ core/schemas.py           # Pydantic schemas for AI output
 core/db.py                # all database queries
 core/routing.py           # categories, category -> authority table, severity weights
 core/config.py            # settings and secrets
-core/ui.py                # shared UI helpers
+core/ui.py                # theme, sidebar, receipt stamp, QR code
+assets/logo.svg           # Awaaz logo
 db/schema.sql             # tables
 db/seed.sql               # demo data (40 Issues, 120 Reports)
 db/make_seed.py           # regenerates seed.sql
@@ -77,6 +80,8 @@ requirements.txt
    DATABASE_URL = "postgresql://postgres.xxxx:YOUR-PASSWORD@aws-0-xx.pooler.supabase.com:5432/postgres"
    DASHBOARD_PASSWORD = "choose-a-password"
    # optional:
+   APP_URL = "https://your-app.streamlit.app"         # used in the receipt QR code
+   GITHUB_URL = "https://github.com/your-username/awaaz"  # button on the About page
    # SUPABASE_URL = "https://xxxx.supabase.co"
    # SUPABASE_KEY = "service-role-key"
    ```
@@ -113,7 +118,7 @@ streamlit run streamlit_app.py
 |---|---|
 | "The database is not connected yet" | Add `DATABASE_URL` in Secrets |
 | "Could not connect to the database" | Use the **Session pooler** URI and check the password has no `[ ]` brackets left |
-| Category always asked manually | Check `GEMINI_API_KEY`; the free tier may also be at its limit, so wait a minute |
+| "Gemini unavailable … used fallback rules" | Open **About and status → Test AI connection**. Check `GEMINI_API_KEY`; if it says 503 or 429, wait a minute |
 | "Use my current location" does nothing | Allow location in the browser, or tap the map instead |
 | Dashboard says password not set | Add `DASHBOARD_PASSWORD` in Secrets |
 
